@@ -88,12 +88,14 @@ def resolve_tally(state: GameState, cfg: Config) -> GameState:
     return st
 
 
-def apply_decree(state: GameState, cfg: Config) -> GameState:
-    """Assumes validation has passed: the failed proposal is imposed unilaterally."""
+def apply_decree(state: GameState, cfg: Config, at_war: bool = False) -> GameState:
+    """Assumes validation has passed: the failed proposal is imposed unilaterally.
+    An aggressor at war pays the reduced emergency cost (decision 41)."""
     pend = state.pending
     st = _set_parameter(state, pend.parameter, pend.value)
     st = replace(st, pending=replace(pend, result="decreed"))
-    return replace(st, legitimacy=clamp01(st.legitimacy - cfg.decree_legitimacy_cost))
+    cost = cfg.decree_legitimacy_cost * (cfg.war_decree_factor if at_war else 1.0)
+    return replace(st, legitimacy=clamp01(st.legitimacy - cost))
 
 
 def finalize_rule_change(state: GameState) -> GameState:
@@ -107,4 +109,4 @@ def finalize_rule_change(state: GameState) -> GameState:
         bought=pend.bought,
         result=pend.result,
     )
-    return replace(state, records=state.records + (record,), pending=None)
+    return replace(state, vote_record=state.vote_record + (record,), pending=None)

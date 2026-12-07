@@ -10,18 +10,37 @@ from dataclasses import replace
 from typing import Mapping, Optional, Sequence
 
 from .config import Config
-from .state import Commons, GameState, Player, Rules, active_players, top_wealth_share
+from .state import EXTRACTOR, Commons, GameState, Player, Rules, active_players, top_wealth_share
 
 
 def clamp01(x: float) -> float:
     return min(1.0, max(0.0, x))
 
 
-def new_game(cfg: Config, seats: Sequence[tuple], advantages: Sequence[float], wealths: Sequence[float]) -> GameState:
-    players = tuple(
-        Player(index=i, role=role, profile=profile, advantage=advantages[i], wealth=wealths[i])
-        for i, (role, profile) in enumerate(seats)
-    )
+def new_game(cfg: Config, seats: Sequence[tuple], advantages: Sequence[float], wealths: Sequence[float],
+             holdings: Sequence[tuple]) -> GameState:
+    """holdings[i] is (land, population, infrastructure) for seat i.
+
+    War permissions (decision 31): an extractor, or an opportunist, may declare war. A defender may be defended unless it
+    is an extractor. Scripted profiles and human seats follow the same rule, keyed on role and profile.
+    """
+    players = []
+    for i, (role, profile) in enumerate(seats):
+        land, population, infrastructure = holdings[i]
+        players.append(Player(
+            index=i,
+            role=role,
+            profile=profile,
+            advantage=advantages[i],
+            wealth=wealths[i],
+            cohesion=cfg.cohesion_start,
+            land=land,
+            population=population,
+            infrastructure=infrastructure,
+            can_attack=role == EXTRACTOR or profile == "opportunist",
+            can_defend=role != EXTRACTOR,
+        ))
+    players = tuple(players)
     return GameState(
         round=0,
         players=players,
@@ -54,7 +73,10 @@ def gifts(state: GameState, cfg: Config, fractions: Mapping[int, float], takes: 
     """A player may give part of this round's take to the social stock. The money goes to the social reserve."""
     given = {p.index: fractions.get(p.index, 0.0) * takes.get(p.index, 0.0) for p in active_players(state)}
     total = sum(given.values())
-    players = tuple(replace(p, wealth=p.wealth - given[p.index]) if p.index in given else p for p in state.players)
+    players = tuple(
+        replace(p, wealth=p.wealth - given[p.index], contributed=p.contributed + given[p.index]) if p.index in given else p
+        for p in state.players
+    )
     commons = replace(state.commons, social=state.commons.social + total / cfg.social_wealth_unit)
     return replace(state, players=players, commons=commons, social_reserve=state.social_reserve + total), given
 
@@ -68,7 +90,9 @@ def wealth_tax(state: GameState, cfg: Config):
     to_reserve = total * cfg.tax_social_share
     dividend = (total - to_reserve) / len(actives) if actives else 0.0
     players = tuple(
-        replace(p, wealth=p.wealth - taken[p.index] + dividend) if p.index in taken else p for p in state.players
+        replace(p, wealth=p.wealth - taken[p.index] + dividend, contributed=p.contributed + taken[p.index] * cfg.tax_social_share)
+        if p.index in taken else p
+        for p in state.players
     )
     commons = replace(state.commons, social=state.commons.social + to_reserve / cfg.social_wealth_unit)
     return replace(state, players=players, commons=commons, social_reserve=state.social_reserve + to_reserve), total

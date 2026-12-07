@@ -114,6 +114,6 @@ def test_finalize_records_the_window_and_clears_the_pending_proposal():
     state = resolve_tally(state, CFG)
     state = finalize_rule_change(state)
     assert state.pending is None
-    assert len(state.records) == 1
-    assert state.records[0].result == "passed"
-    assert state.records[0].votes == ((0, True), (1, True))
+    assert len(state.vote_record) == 1
+    assert state.vote_record[0].result == "passed"
+    assert state.vote_record[0].votes == ((0, True), (1, True))

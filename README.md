@@ -1,11 +1,13 @@
-# world_game: Empire engine, pass 1
+# world_game: Empire engine, passes 1 and 2
 
-The core engine for Empire: a multiplayer civilization game. This pass covers state, config, the round phases,
-rule change (voting, vote purchase, decree), legitimacy and revolt, collapse and outcome classes, scripted bots,
-an append-only event log with recorded draws, and replay.
+The core engine for Empire, a multiplayer civilization game. Pass 1: state, economy, rule change (voting, vote
+purchase, decree), legitimacy and revolt, collapse, outcome classes, scripted bots, an append-only event log with recorded
+draws, and replay. Pass 2: war, hidden intent, the record store, and enclaves after collapse. A plain-text run report
+reads a game's log.
 
-The spec is `empire_spec.md` (not yet saved in this folder) and the technology supplement is
-`docs/empire_technology_supplement.md`. Where the spec was ambiguous, `DESIGN_NOTES.md` records the choice.
+The spec is `docs/empire_spec.md`. The technology supplement is `docs/empire_technology_supplement.md`, which is not built
+yet. Every place the spec was ambiguous, and every number that is a decision rather than a spec value, is in
+`DESIGN_NOTES.md`. Pass 1 decisions are 1 to 29; pass 2 decisions are 30 to 53.
 
 ## Setup
 
@@ -18,76 +20,88 @@ python3 -m venv .venv
 pip install -e ".[test]"
 ```
 
+## Run a game
+
+Five scripted bots play a game to its end:
+
+```
+python3 -m empire run --seed 7
+```
+
+The summary prints the outcome, the commons, legitimacy, rules and the ranking. Add `--rounds 50` for a shorter game, and
+`--out game7.jsonl` to save the full event log. Log files are ignored by git.
+
+## Read a game
+
+A plain-text account, written only from the log:
+
+```
+python3 -m empire report game7.jsonl
+```
+
+It has a timeline (proposals and their votes, purchases, decrees, wars, the collapse, enclaves, records), then sections for
+the commons, war, records, enclaves, rules and votes, and the ranking. Rounds are numbered from 1 in the report.
+
+Print the raw log, one event per line:
+
+```
+python3 -m empire show game7.jsonl
+```
+
+Check that a log replays to exactly the same events:
+
+```
+python3 -m empire replay game7.jsonl
+```
+
+Reveal the scripted bots' private war appetites. This works only after the game has ended, because the appetites are
+recomputed from the seed (decision 52):
+
+```
+python3 -m empire intents game7.jsonl
+```
+
 ## Run the tests
 
 ```
 pytest
 ```
 
-The tests are in `tests/`. Groups:
-
-- `test_voting.py`: each voting rule in isolation: the tally, worker unanimity, vote purchase and its effects on
-  legitimacy and wealth, the consensus gain, and decree.
-- `test_phases.py`: extraction, gifts, tax, costs and recovery, revolt, elimination, and each collapse trigger.
-- `test_outcomes.py`: each outcome class from a hand-built final state, and the ranking.
-- `test_validation.py`: each refusal reason; a rejected action never changes state.
-- `test_engine.py`: a rejected action leaves the game as if it had not been made; the public view hides wealth.
-- `test_bots.py`: the scripted profiles use only public information and their own wealth.
-- `test_replay.py`: a logged game reconstructs exactly from its log; changed draws or submissions are refused.
-- `test_full_game.py`: five scripted bots play to an outcome (three seeds, full 300 rounds).
-
-## Run a game and print its log
-
-Run a game with the five scripted bots, and print the summary:
-
-```
-python -m empire run --seed 7
-```
-
-Write the full log (every draw, submission, rejection and phase event) to a file:
-
-```
-python -m empire run --seed 7 --out game7.jsonl
-```
-
-Print the log, one event per line:
-
-```
-python -m empire show game7.jsonl
-```
-
-Check that a log replays to the same events:
-
-```
-python -m empire replay game7.jsonl
-```
-
-Shorter games are useful for looking at a log: `python -m empire run --seed 7 --rounds 20 --out short.jsonl`.
+Groups:
+- `test_voting.py`, `test_phases.py`, `test_outcomes.py`, `test_validation.py`, `test_engine.py`, `test_bots.py`,
+  `test_replay.py`, `test_full_game.py`: pass 1.
+- `test_war.py`: permissions, mobilization, declaration, the cooldown, cohesion, means, fighting, exhaustion, plunder,
+  withdrawal, and that a war is not checked after collapse.
+- `test_records.py`: writing, archiving, destroying, decay, loss, forgery and contest.
+- `test_enclaves.py`: founding from holdings, goodwill, viability, upkeep, raids and falling.
+- `test_pass2.py`: intent never in the log, intent recomputable after the game, collapse continuing into enclaves, no war
+  after collapse, pass-2 games replaying exactly, the report, and JSON lines.
 
 ## Code layout
 
-- `empire/config.py`: every constant, one frozen dataclass. Defaults are the spec's values; other defaults are decisions
-  listed in `DESIGN_NOTES.md`.
-- `empire/state.py`: immutable state: players, rules, commons, legitimacy, pending proposal, records.
-- `empire/actions.py`: the action bundle and its four stages (propose, vote, purchase, decree).
-- `empire/validation.py`: checks an action against its schema and stage; never changes state.
-- `empire/phases.py`: economy phases and revolt. Pure functions.
-- `empire/voting.py`: the tally, purchase, consensus, decree, rule records. Pure functions.
+- `empire/config.py`: every constant, one frozen dataclass.
+- `empire/state.py`: immutable state: players and their holdings, rules, commons, legitimacy, pending proposal, wars,
+  records, and the vote record.
+- `empire/actions.py`: the action bundle. Stages: propose, vote, purchase, decree. War and record actions are submitted in
+  the propose stage and run later in the round.
+- `empire/validation.py`: shape checks at submission, and state checks (for war and records) at execution.
+- `empire/phases.py`: economy phases, revolt, elimination, collapse triggers.
+- `empire/voting.py`: the tally, purchase, consensus, decree.
+- `empire/war.py`: mobilization, declaration, withdrawal, fighting, exhaustion and plunder.
+- `empire/records.py`: writing, archiving, destroying, forging, monuments, decay.
+- `empire/enclaves.py`: founding after collapse, upkeep, raids, falling.
+- `empire/bots.py`: the scripted profiles, with private appetites for war.
 - `empire/outcome.py`: outcome classes and the ranking.
-- `empire/bots.py`: the three scripted profiles.
 - `empire/draws.py`: recording and replaying random draws.
 - `empire/log.py`: the append-only event log.
-- `empire/engine.py`: the round driver, the public view, `run_game` and `replay`.
-
-## Extension points (not built in pass 1)
-
-- War: a new stage after the economy phases; the `war` action field is refused until then.
-- Intent, records, enclaves: the `message` and `alliance` fields are refused until then; enclaves replace the end of game
-  at collapse (see DESIGN_NOTES 18).
-- Technology tiers: `Config` and the public view are where the tier enters.
+- `empire/engine.py`: the round driver, the public view, `run_game`, `replay`.
+- `empire/report.py`: the plain-text run report.
 
 ## Status
 
-All 72 tests pass (`python3 -m pytest -q`). Two replay tests failed on the first run because the replay did not write
-its own draws to its log; fixed in `empire/draws.py`. The tests do not cover the full 300-round outcome distribution,
-and no game has been reviewed by hand beyond the tests.
+Pass 1 and pass 2 are built, and the 110 tests pass (`pytest`). Every game the bots played in testing (seeds 1 to 11 among them)
+replays exactly from its log. The war, record and enclave numbers are decisions (see `DESIGN_NOTES.md`, decisions 30 to 53), and the defaults
+that matter most were tuned after the first runs: the war drains and the city's population weight.
+
+Not built: the historian (pass 3), the API and human client (pass 3), messages and alliances, investment in holdings,
+negotiation between enclaves, and the technology tiers.

@@ -21,7 +21,7 @@ def test_an_empty_action_is_valid_in_every_stage():
         assert validate(stage, 2, Action(), state, CFG) is None
 
 
-@pytest.mark.parametrize("field", ["war", "message", "alliance"])
+@pytest.mark.parametrize("field", ["message", "alliance"])
 def test_reserved_fields_are_refused_in_this_pass(field):
     reason = validate(PROPOSE, 0, Action(**{field: {"x": 1}}), make_state([("worker", 1.0)]), CFG)
     assert field in reason
