@@ -3,10 +3,10 @@ import copy
 
 import pytest
 
-from empire.config import Config
-from empire.draws import ReplayError
-from empire.engine import replay, run_game, state_digest
-from empire.log import EventLog
+from world_game.config import Config
+from world_game.draws import ReplayError
+from world_game.engine import replay, run_game, state_digest
+from world_game.log import EventLog
 
 
 @pytest.fixture(scope="module")

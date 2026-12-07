@@ -1,10 +1,10 @@
 """Command line: run a game, show its log, or check that a log replays.
 
-  python -m empire run --seed 7 [--rounds 300] [--out game.jsonl]
-  python -m empire show game.jsonl
-  python -m empire replay game.jsonl
-  python -m empire report game.jsonl
-  python -m empire intents game.jsonl      (only after the game has ended)
+  python3 -m world_game run --seed 7 [--rounds 300] [--out game.jsonl]
+  python3 -m world_game show game.jsonl
+  python3 -m world_game replay game.jsonl
+  python3 -m world_game report game.jsonl
+  python3 -m world_game intents game.jsonl      (only after the game has ended)
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from .report import render
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m empire")
+    parser = argparse.ArgumentParser(prog="python3 -m world_game")
     commands = parser.add_subparsers(dest="command", required=True)
 
     run = commands.add_parser("run", help="run a game with the scripted bots")

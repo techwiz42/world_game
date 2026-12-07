@@ -425,7 +425,7 @@ Spec sections 7 and 8: intent is private and "never appears in the public state 
 - It is held by the scripted policy only. It is not in the game state, the public view, or any event.
 - A bot with appetite above `war_appetite` (0.6) seeks war.
 - Spec section 13 says the seed is logged. So after the game, anyone with the log can recompute appetites with
-  `python -m empire intents <log>`. This answers the spec's OPEN item: intent is revealed in the log only after the game,
+  `python3 -m world_game intents <log>`. This answers the spec's OPEN item: intent is revealed in the log only after the game,
   and only by recomputation, never as an event. The command refuses before the game has ended.
 
 ## 53. Cooldown after a war

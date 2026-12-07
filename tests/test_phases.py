@@ -1,8 +1,8 @@
 """Economy phases (spec section 4), revolt (section 6), and the collapse triggers (section 4)."""
 import pytest
 
-from empire.config import Config
-from empire.phases import (
+from world_game.config import Config
+from world_game.phases import (
     collapse_trigger,
     commons_costs,
     economy_update,
@@ -13,7 +13,7 @@ from empire.phases import (
     revolt,
     wealth_tax,
 )
-from empire.state import active_players, total_wealth
+from world_game.state import active_players, total_wealth
 from helpers import CFG, make_state
 
 

@@ -1,9 +1,9 @@
 """Each voting rule in isolation: the tally, the purchase, the consensus gain and the decree."""
 import pytest
 
-from empire.actions import Action
-from empire.state import Pending
-from empire.voting import (
+from world_game.actions import Action
+from world_game.state import Pending
+from world_game.voting import (
     apply_decree,
     apply_purchase,
     closer,

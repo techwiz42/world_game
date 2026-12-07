@@ -25,7 +25,7 @@ pip install -e ".[test]"
 Five scripted bots play a game to its end:
 
 ```
-python3 -m empire run --seed 7
+python3 -m world_game run --seed 7
 ```
 
 The summary prints the outcome, the commons, legitimacy, rules and the ranking. Add `--rounds 50` for a shorter game, and
@@ -36,7 +36,7 @@ The summary prints the outcome, the commons, legitimacy, rules and the ranking. 
 A plain-text account, written only from the log:
 
 ```
-python3 -m empire report game7.jsonl
+python3 -m world_game report game7.jsonl
 ```
 
 It has a timeline (proposals and their votes, purchases, decrees, wars, the collapse, enclaves, records), then sections for
@@ -45,20 +45,20 @@ the commons, war, records, enclaves, rules and votes, and the ranking. Rounds ar
 Print the raw log, one event per line:
 
 ```
-python3 -m empire show game7.jsonl
+python3 -m world_game show game7.jsonl
 ```
 
 Check that a log replays to exactly the same events:
 
 ```
-python3 -m empire replay game7.jsonl
+python3 -m world_game replay game7.jsonl
 ```
 
 Reveal the scripted bots' private war appetites. This works only after the game has ended, because the appetites are
 recomputed from the seed (decision 52):
 
 ```
-python3 -m empire intents game7.jsonl
+python3 -m world_game intents game7.jsonl
 ```
 
 ## Run the tests
@@ -79,23 +79,23 @@ Groups:
 
 ## Code layout
 
-- `empire/config.py`: every constant, one frozen dataclass.
-- `empire/state.py`: immutable state: players and their holdings, rules, commons, legitimacy, pending proposal, wars,
+- `world_game/config.py`: every constant, one frozen dataclass.
+- `world_game/state.py`: immutable state: players and their holdings, rules, commons, legitimacy, pending proposal, wars,
   records, and the vote record.
-- `empire/actions.py`: the action bundle. Stages: propose, vote, purchase, decree. War and record actions are submitted in
+- `world_game/actions.py`: the action bundle. Stages: propose, vote, purchase, decree. War and record actions are submitted in
   the propose stage and run later in the round.
-- `empire/validation.py`: shape checks at submission, and state checks (for war and records) at execution.
-- `empire/phases.py`: economy phases, revolt, elimination, collapse triggers.
-- `empire/voting.py`: the tally, purchase, consensus, decree.
-- `empire/war.py`: mobilization, declaration, withdrawal, fighting, exhaustion and plunder.
-- `empire/records.py`: writing, archiving, destroying, forging, monuments, decay.
-- `empire/enclaves.py`: founding after collapse, upkeep, raids, falling.
-- `empire/bots.py`: the scripted profiles, with private appetites for war.
-- `empire/outcome.py`: outcome classes and the ranking.
-- `empire/draws.py`: recording and replaying random draws.
-- `empire/log.py`: the append-only event log.
-- `empire/engine.py`: the round driver, the public view, `run_game`, `replay`.
-- `empire/report.py`: the plain-text run report.
+- `world_game/validation.py`: shape checks at submission, and state checks (for war and records) at execution.
+- `world_game/phases.py`: economy phases, revolt, elimination, collapse triggers.
+- `world_game/voting.py`: the tally, purchase, consensus, decree.
+- `world_game/war.py`: mobilization, declaration, withdrawal, fighting, exhaustion and plunder.
+- `world_game/records.py`: writing, archiving, destroying, forging, monuments, decay.
+- `world_game/enclaves.py`: founding after collapse, upkeep, raids, falling.
+- `world_game/bots.py`: the scripted profiles, with private appetites for war.
+- `world_game/outcome.py`: outcome classes and the ranking.
+- `world_game/draws.py`: recording and replaying random draws.
+- `world_game/log.py`: the append-only event log.
+- `world_game/engine.py`: the round driver, the public view, `run_game`, `replay`.
+- `world_game/report.py`: the plain-text run report.
 
 ## Status
 

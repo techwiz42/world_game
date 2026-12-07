@@ -1,8 +1,8 @@
 """The scripted profiles decide from public information and their own wealth only."""
-from empire.actions import PROPOSE, PURCHASE, VOTE, DECREE
-from empire.bots import ScriptedPolicy
-from empire.config import Config
-from empire.engine import DEFAULT_SEATS
+from world_game.actions import PROPOSE, PURCHASE, VOTE, DECREE
+from world_game.bots import ScriptedPolicy
+from world_game.config import Config
+from world_game.engine import DEFAULT_SEATS
 
 CFG = Config()
 

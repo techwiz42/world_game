@@ -1,9 +1,9 @@
 """A full game with the five scripted bots runs to completion, under the default rules and length."""
 import pytest
 
-from empire.config import Config
-from empire.engine import run_game
-from empire.outcome import OUTCOMES
+from world_game.config import Config
+from world_game.engine import run_game
+from world_game.outcome import OUTCOMES
 
 
 @pytest.mark.parametrize("seed", [1, 2, 3])

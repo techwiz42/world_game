@@ -4,11 +4,11 @@ import json
 
 import pytest
 
-from empire.bots import reveal_intents
-from empire.config import Config
-from empire.engine import DEFAULT_SEATS, replay, run_game
-from empire.outcome import OUTCOMES
-from empire.report import render
+from world_game.bots import reveal_intents
+from world_game.config import Config
+from world_game.engine import DEFAULT_SEATS, replay, run_game
+from world_game.outcome import OUTCOMES
+from world_game.report import render
 
 
 @pytest.fixture(scope="module")
@@ -62,7 +62,7 @@ def test_pass_two_games_replay_exactly(seed):
 
 def test_a_game_with_wars_records_and_forgery_replays_exactly():
     # A forgery is not chosen by the bots; build one by hand through the real driver.
-    from empire.actions import Action, RecordAction, WarAction
+    from world_game.actions import Action, RecordAction, WarAction
 
     class Scripted:
         def __init__(self):

@@ -1,6 +1,6 @@
 """Hand-built states for tests. Each entry of `players` is (role, wealth); advantage is 1.0 unless given."""
-from empire.config import Config
-from empire.state import Commons, GameState, Player, Rules
+from world_game.config import Config
+from world_game.state import Commons, GameState, Player, Rules
 
 
 def make_state(

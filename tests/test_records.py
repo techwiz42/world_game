@@ -1,9 +1,9 @@
 """The record store (spec section 9): writing, archiving, destroying, forging, contesting, and decay."""
 import pytest
 
-from empire.records import add_record, archive, base_survival, decay, destroy, forge, monument
-from empire.validation import check_record
-from empire.actions import RecordAction
+from world_game.records import add_record, archive, base_survival, decay, destroy, forge, monument
+from world_game.validation import check_record
+from world_game.actions import RecordAction
 from helpers import CFG, make_state
 
 

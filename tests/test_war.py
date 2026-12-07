@@ -1,10 +1,10 @@
 """War (spec section 7): permissions, mobilization, declaration, fighting, plunder, exhaustion, withdrawal."""
 import pytest
 
-from empire.actions import WarAction
-from empire.state import with_player
-from empire.validation import check_war
-from empire.war import declare, end_war, fight, means, mobilize, resolve, withdraw
+from world_game.actions import WarAction
+from world_game.state import with_player
+from world_game.validation import check_war
+from world_game.war import declare, end_war, fight, means, mobilize, resolve, withdraw
 from helpers import CFG, make_state
 
 

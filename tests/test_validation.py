@@ -1,10 +1,10 @@
 """Every action is checked against its schema and its stage. Rejections are reasons, and never change state."""
 import pytest
 
-from empire.actions import DECREE, PROPOSE, PURCHASE, VOTE, Action, ProposalInput
-from empire.state import with_player
-from empire.validation import validate
-from empire.voting import open_window, record_votes, resolve_tally
+from world_game.actions import DECREE, PROPOSE, PURCHASE, VOTE, Action, ProposalInput
+from world_game.state import with_player
+from world_game.validation import validate
+from world_game.voting import open_window, record_votes, resolve_tally
 from helpers import CFG, make_state
 
 

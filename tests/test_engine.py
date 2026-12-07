@@ -1,9 +1,9 @@
 """The driver: rejected actions change nothing, and the public view hides private state."""
 import json
 
-from empire.actions import Action
-from empire.config import Config
-from empire.engine import public_view, run_game
+from world_game.actions import Action
+from world_game.config import Config
+from world_game.engine import public_view, run_game
 from helpers import CFG, make_state
 
 

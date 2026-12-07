@@ -1,6 +1,6 @@
 """Outcome classes (spec section 11), each with a hand-built final state that falls clearly into it, and the ranking."""
-from empire.outcome import classify, ranking
-from empire.state import with_player
+from world_game.outcome import classify, ranking
+from world_game.state import with_player
 from helpers import CFG, make_state
 
 EVEN = [("worker", 100.0), ("worker", 100.0), ("worker", 100.0)]

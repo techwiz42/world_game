@@ -1,8 +1,8 @@
 """Enclaves (spec section 10): founding from holdings, viability, upkeep, raids, and falling."""
 import pytest
 
-from empire.enclaves import enclave_round, found_enclaves, holdings
-from empire.state import with_player
+from world_game.enclaves import enclave_round, found_enclaves, holdings
+from world_game.state import with_player
 from helpers import CFG, make_state
 
 
