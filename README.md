@@ -5,8 +5,8 @@ purchase, decree), legitimacy and revolt, collapse, outcome classes, scripted bo
 draws, and replay. Pass 2: war, hidden intent, the record store, and enclaves after collapse. A plain-text run report
 reads a game's log.
 
-The spec is `docs/empire_spec.md`. The technology supplement is `docs/empire_technology_supplement.md`, which is not built
-yet. Every place the spec was ambiguous, and every number that is a decision rather than a spec value, is in
+The spec is `docs/empire_spec.md`. The supplements are `docs/empire_technology_supplement.md` and
+`docs/empire_institutions.md`; neither is built yet. The build order is in `docs/BUILD_PLAN.md`. Every place the spec was ambiguous, and every number that is a decision rather than a spec value, is in
 `DESIGN_NOTES.md`. Pass 1 decisions are 1 to 29; pass 2 decisions are 30 to 53.
 
 ## Setup
@@ -104,4 +104,4 @@ replays exactly from its log. The war, record and enclave numbers are decisions 
 that matter most were tuned after the first runs: the war drains and the city's population weight.
 
 Not built: the historian (pass 3), the API and human client (pass 3), messages and alliances, investment in holdings,
-negotiation between enclaves, and the technology tiers.
+negotiation between enclaves, the technology tiers, and record institutions. The order of work is in `docs/BUILD_PLAN.md`.
